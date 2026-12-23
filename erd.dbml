@@ -1,0 +1,99 @@
+Enum transaction_status {
+  pending
+  paid
+  cancelled
+}
+
+Table users {
+  user_id int [pk, increment]
+  name varchar(100) [not null]
+  email varchar(100) [not null, unique]
+  password varchar(255) [not null]
+  created_at datetime [not null, default: `current_timestamp`]
+}
+
+Table product_categories {
+  category_id int [pk, increment]
+  category_name varchar(100) [not null, unique]
+}
+
+Table products {
+  product_id int [pk, increment]
+  product_name varchar(150) [not null]
+  description text [null]
+  price decimal(12,2) [not null, check: `price >= 0`]
+  stock int [not null, default: 0, check: `stock >= 0`]
+  category_id int [not null, ref: > product_categories.category_id]
+  seller_id int [not null, ref: > users.user_id]
+  created_at datetime [not null, default: `current_timestamp`]
+}
+
+Table transactions {
+  transaction_id int [pk, increment]
+  buyer_id int [not null, ref: > users.user_id]
+  product_id int [not null, ref: > products.product_id]
+  quantity int [not null, default: 1, check: `quantity > 0`]
+  total_price decimal(12,2) [not null]
+  status transaction_status [not null, default: 'pending']
+  transaction_date datetime [not null, default: `current_timestamp`]
+}
+
+records users(user_id, name, email, password) {
+  1, 'Andi Pratama', 'andi.pratama@mail.com', 'hashed_pw_01'
+  2, 'Budi Santoso', 'budi.santoso@mail.com', 'hashed_pw_02'
+  3, 'Citra Lestari', 'citra.lestari@mail.com', 'hashed_pw_03'
+  4, 'Dewi Anggraini', 'dewi.anggraini@mail.com', 'hashed_pw_04'
+  5, 'Eko Wijaya', 'eko.wijaya@mail.com', 'hashed_pw_05'
+  6, 'Fitri Handayani', 'fitri.handayani@mail.com', 'hashed_pw_06'
+  7, 'Gunawan Saputra', 'gunawan.saputra@mail.com', 'hashed_pw_07'
+  8, 'Hana Permata', 'hana.permata@mail.com', 'hashed_pw_08'
+  9, 'Indra Kurniawan', 'indra.kurniawan@mail.com', 'hashed_pw_09'
+  10, 'Joko Susilo', 'joko.susilo@mail.com', 'hashed_pw_10'
+  11, 'Kartika Sari', 'kartika.sari@mail.com', 'hashed_pw_11'
+  12, 'Lukman Hakim', 'lukman.hakim@mail.com', 'hashed_pw_12'
+}
+
+records product_categories(category_id, category_name) {
+  1, 'E-book'
+  2, 'Template'
+  3, 'Software'
+  4, 'Course Video'
+  5, 'Desain Grafis'
+  6, 'Musik & Audio'
+}
+
+records products(product_id, product_name, description, price, stock, category_id, seller_id) {
+  1, 'Panduan Belajar Python Dasar', 'E-book pemrograman Python untuk pemula', 75000, 100, 1, 1
+  2, 'E-book Digital Marketing 2025', 'Strategi pemasaran digital terbaru', 50000, 80, 1, 5
+  3, 'Kumpulan Soal CPNS', 'Latihan soal TWK, TIU, dan TKP', 35000, 0, 1, 2
+  4, 'Panduan Investasi Pemula', 'Dasar investasi saham dan reksa dana', 90000, 60, 1, 2
+  5, 'Template CV Profesional', 'Template CV format Word dan PDF', 45000, 200, 2, 2
+  6, 'Template Presentasi Bisnis', 'Template PowerPoint untuk pitch deck', 120000, 50, 2, 3
+  7, 'Template Notion Produktivitas', 'Template Notion untuk manajemen tugas', 65000, 0, 2, 3
+  8, 'Template Laporan Keuangan Excel', 'Template pembukuan sederhana', 85000, 40, 2, 3
+  9, 'Aplikasi Kasir Desktop', 'Aplikasi kasir untuk UMKM', 750000, 15, 3, 4
+  10, 'Plugin WordPress Premium', 'Plugin toko online untuk WordPress', 550000, 25, 3, 4
+  11, 'Script Toko Online PHP', 'Source code toko online berbasis PHP', 300000, 10, 3, 4
+  12, 'Kursus Video Editing Dasar', 'Video tutorial editing untuk pemula', 199000, 30, 4, 1
+  13, 'Kursus UI/UX Design', 'Video tutorial desain UI/UX lengkap', 650000, 20, 4, 1
+  14, 'Paket Ikon Vektor', '500 ikon vektor format SVG dan AI', 150000, 70, 5, 3
+  15, 'Mockup Kemasan Produk', 'Mockup kemasan format PSD', 95000, 0, 5, 2
+}
+
+records transactions(transaction_id, buyer_id, product_id, quantity, total_price, status) {
+  1, 5, 1, 1, 75000, 'paid'
+  2, 6, 5, 1, 45000, 'paid'
+  3, 7, 9, 1, 750000, 'paid'
+  4, 8, 2, 2, 100000, 'paid'
+  5, 9, 6, 1, 120000, 'paid'
+  6, 10, 12, 1, 199000, 'pending'
+  7, 5, 14, 1, 150000, 'paid'
+  8, 6, 10, 1, 550000, 'paid'
+  9, 7, 4, 1, 90000, 'cancelled'
+  10, 8, 13, 1, 650000, 'paid'
+  11, 9, 8, 2, 170000, 'paid'
+  12, 10, 11, 1, 300000, 'paid'
+  13, 1, 5, 1, 45000, 'paid'
+  14, 2, 6, 1, 120000, 'paid'
+  15, 3, 1, 1, 75000, 'pending'
+}
